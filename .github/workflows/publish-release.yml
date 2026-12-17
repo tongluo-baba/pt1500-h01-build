@@ -1,0 +1,34 @@
+name: Publish built firmware to release
+
+on:
+  push:
+    branches: [ artifact-release ]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download firmware artifact from Run #4
+        uses: actions/download-artifact@v4
+        with:
+          name: pt1500-h01-firmware
+          path: dist
+          run-id: 50043150707
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+
+      - name: Show files
+        run: ls -lh dist
+
+      - name: Publish GitHub Release with firmware assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete fw-v2-2f6a877 --yes --cleanup-tag 2>/dev/null || true
+          gh release create fw-v2-2f6a877 dist/* \
+            --title "PT1500-H01 ImmortalWrt fw (2f6a877)" \
+            --notes "Firmware artifact from Actions Run 50043150707 (commit 2f6a877)."
