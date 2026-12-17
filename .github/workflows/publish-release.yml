@@ -28,7 +28,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete fw-v2-2f6a877 --yes --cleanup-tag 2>/dev/null || true
+          gh release delete fw-v2-2f6a877 --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
           gh release create fw-v2-2f6a877 dist/* \
+            --repo "$GITHUB_REPOSITORY" \
             --title "PT1500-H01 ImmortalWrt fw (2f6a877)" \
             --notes "Firmware artifact from Actions Run 50043150707 (commit 2f6a877)."
